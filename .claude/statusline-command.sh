@@ -5,7 +5,7 @@
 # Healthy readings are dim; yellow wants attention soon, red wants it now.
 
 # Thresholds
-CTX_WARN=30 CTX_BAD=50        # context used, percent
+CTX_WARN=60 CTX_BAD=80        # percent of the full context window
 BURN_WARN=15 BURN_BAD=30      # session cost, dollars per hour
 CACHE_WARN_MINS=5             # minutes before the prompt cache goes cold
 # Columns Claude Code's own edge spacing takes; raise it if the right side wraps
@@ -27,7 +27,7 @@ IFS=$'\x1f' read -r cwd project_dir model effort fast used_pct cost duration_ms 
     (.model.display_name // ""),
     (.effort.level // ""),
     (.fast_mode // false),
-    (.context_window.used_percentage // ""),
+    (.context_window | if .context_window_size then (.total_input_tokens // 0) * 100 / .context_window_size else "" end),
     (.cost.total_cost_usd // ""),
     (.cost.total_duration_ms // 0),
     (.prompt_cache.warm // ""),

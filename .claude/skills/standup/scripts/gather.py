@@ -5,6 +5,8 @@
     gather.py --due                              exit 0 if a standup is due, 1 if not
     gather.py --mark-done                        record that a standup ran now
 
+Every mode exits 2 while ~/.claude/standup.toml does not exist.
+
 Everything comes from `gh`, git notes and the file system, so the model only
 reads and summarizes; a failed query is reported in place and never stops the
 rest.
@@ -23,11 +25,16 @@ CONFIG = Path.home() / ".claude" / "standup.toml"
 STAMP = Path.home() / ".cache" / "claude-standup" / "last-run"
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 DEFAULT_LOOKBACK_DAYS = 7
+DEFAULT_AUDIT_EVERY_DAYS = 28
+NO_CONFIG_EXIT = 2
 OWN_ISSUE_LIMIT = 300
 LIST_LIMIT = 50
 
 
 def load_config():
+    if not CONFIG.exists():
+        print(f"{CONFIG} does not exist. Set it up as the standup skill's Setup section says.", file=sys.stderr)
+        sys.exit(NO_CONFIG_EXIT)
     with CONFIG.open("rb") as f:
         return tomllib.load(f)
 
@@ -250,7 +257,7 @@ def digest(config, cwd, since):
     if current and current not in {r["github"] for r in repos}:
         repos.insert(0, {"github": current, "role": "contribute"})
     repos.sort(key=lambda r: r["github"] != current)
-    every_days = config["schedule"].get("review_audit_every_days", 28)
+    every_days = config["schedule"].get("review_audit_every_days", DEFAULT_AUDIT_EVERY_DAYS)
 
     with ThreadPoolExecutor(max_workers=len(repos) or 1) as pool:
         parts = list(pool.map(lambda r: repo_digest(r, since, every_days, r["github"] == current), repos))
