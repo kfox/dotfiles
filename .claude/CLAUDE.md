@@ -22,6 +22,29 @@ its own, since every one of those has to be stripped by hand before it pastes.
 Format it for where it will be pasted (Slack mrkdwn, Jira wiki markup, GitHub
 Markdown), and keep any code blocks it needs as part of that text.
 
+## Claude Code settings
+
+**`~/.claude/settings.json` is generated; never edit it.** `~/bin/merge-claude-settings`
+rebuilds it from `~/.claude/settings.base.json` (shared by every machine, tracked
+in the dotfiles repo) and `~/.claude/settings.host.json` (this machine only,
+untracked, optional). Objects merge key by key, arrays are unioned, and a host
+scalar wins. Anything written straight to `settings.json` — an "always allow"
+answer, `/config`, `/model`, the `update-config` skill — is lost on the next
+merge.
+
+- A setting every machine should have goes in the base: a hook, a permission
+  rule that is not about one machine's projects, a UI preference. To drop or
+  change a base rule, edit the base; the dotfiles repo is where that is decided.
+- A setting about this machine goes in the host file: its LAN, its repos, an
+  `autoMode.environment` block, a permission rule for a toolchain only this
+  machine has.
+- Then run `~/bin/merge-claude-settings`.
+
+When a session finds `settings.json` holding a value neither source file has —
+one Claude Code saved itself — move it into the right source file before the
+next merge, and say which file it went to. List every source file changed, since
+the base belongs in a dotfiles commit that is the user's to make.
+
 ## Where a change gets made
 
 **Every change gets its own git worktree on its own branch; the primary

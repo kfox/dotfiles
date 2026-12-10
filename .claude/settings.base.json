@@ -70,6 +70,15 @@
         "hooks": [
           {
             "type": "command",
+            "command": "$HOME/.claude/hooks/block-claude-attribution.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
             "command": "python3 $HOME/.claude/hooks/require-bash-writes-in-a-worktree.py",
             "statusMessage": "Checking that the write lands in a worktree"
           }
